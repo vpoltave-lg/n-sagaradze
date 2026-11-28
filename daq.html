@@ -21,14 +21,11 @@
     transition: opacity 0.4s ease, transform 0.4s ease;
     z-index: 10;
   }
-  #screen-pin.hidden {
-    opacity: 0; pointer-events: none; transform: scale(1.05);
-  }
+  #screen-pin.hidden { opacity: 0; pointer-events: none; transform: scale(1.05); }
   .pin-header { text-align: center; margin-bottom: 40px; }
   .pin-logo { font-size: 48px; font-weight: 800; letter-spacing: -2px; color: #111; }
   .pin-subtitle { font-size: 16px; color: #444; margin-top: 8px; }
   
-  /* Індикатори крапок PIN */
   .pin-dots { display: flex; gap: 16px; margin-bottom: 50px; }
   .pin-dot {
     width: 16px; height: 16px; border-radius: 50%;
@@ -37,7 +34,6 @@
   }
   .pin-dot.filled { background: #111; transform: scale(1.1); }
   
-  /* Клавіатура */
   .keypad { display: grid; grid-template-columns: repeat(3, 80px); gap: 20px; }
   .key {
     width: 80px; height: 80px; border-radius: 50%;
@@ -63,7 +59,6 @@
   .header { padding: 60px 24px 20px; text-align: center; }
   .header h1 { font-size: 28px; font-weight: 700; color: #111; }
 
-  /* Карусель */
   .carousel-container {
     flex: 1; display: flex; align-items: center; overflow-x: auto;
     scroll-snap-type: x mandatory; padding: 0 10vw; gap: 16px;
@@ -78,11 +73,10 @@
   
   .card {
     width: 100%; height: 100%;
-    background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(30px);
+    background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(30px);
     border-radius: 32px; padding: 32px 24px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
     display: flex; flex-direction: column; position: relative;
-    transition: transform 0.3s ease, border-radius 0.3s ease, opacity 0.3s ease;
   }
   
   .card-header { font-size: 20px; font-weight: 600; color: #111; margin-bottom: 24px; }
@@ -90,7 +84,6 @@
   .card-body .value { font-size: 16px; color: #111; font-weight: 500; margin-bottom: 16px; }
   .card-name { font-size: 22px; font-weight: 700; color: #111; margin-top: auto; line-height: 1.2; }
   
-  /* Три точки */
   .menu-btn {
     position: absolute; bottom: 24px; right: 24px;
     width: 44px; height: 44px; border-radius: 50%;
@@ -101,7 +94,7 @@
   .menu-btn:active { transform: scale(0.9); }
   .menu-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-  /* --- МОДАЛЬНЕ ВІКНО (Меню) --- */
+  /* --- МОДАЛЬНЕ ВІКНО --- */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.3);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
@@ -126,40 +119,26 @@
   .menu-item:last-child { border-bottom: none; }
   .menu-item:active { opacity: 0.5; }
 
-  /* --- ПОВНОЕКРАННИЙ РЕЖИМ КАРТКИ --- */
+  /* --- ПОВНОЕКРАННИЙ РЕЖИМ --- */
   #screen-full {
     position: fixed; inset: 0; background: #f0f0f5; z-index: 200;
     display: flex; flex-direction: column;
     opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
     transform: translateY(100%);
   }
-  #screen-full.active {
-    opacity: 1; pointer-events: auto; transform: translateY(0);
-  }
+  #screen-full.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
   
-  .full-header {
-    padding: 60px 24px 20px; display: flex; align-items: center;
-    font-size: 20px; font-weight: 600; background: transparent;
-  }
-  .back-btn {
-    background: none; border: none; font-size: 24px; margin-right: 16px;
-    cursor: pointer; color: #111;
-  }
-  
-  .full-content {
-    flex: 1; background: #fff; border-radius: 32px 32px 0 0;
-    padding: 32px; overflow-y: auto;
-  }
+  .full-header { padding: 60px 24px 20px; display: flex; align-items: center; font-size: 20px; font-weight: 600; }
+  .back-btn { background: none; border: none; font-size: 24px; margin-right: 16px; cursor: pointer; color: #111; }
+  .full-content { flex: 1; background: #fff; border-radius: 32px 32px 0 0; padding: 32px; overflow-y: auto; }
   .full-content h2 { font-size: 28px; margin-bottom: 30px; }
   
-  /* QR-код заглушка */
   .qr-placeholder {
     width: 250px; height: 250px; background: #111; margin: 0 auto 30px;
     border-radius: 12px; display: flex; align-items: center; justify-content: center;
     color: #fff; font-size: 12px; opacity: 0.1;
   }
 
-  /* Адаптація під мобільні */
   @media (max-height: 700px) {
     .keypad { gap: 12px; }
     .key { width: 64px; height: 64px; font-size: 24px; }
@@ -171,20 +150,18 @@
 
   <canvas id="bg-canvas"></canvas>
 
-  <!-- ЕКРАН 1: ВХІД (PIN) -->
+  <!-- ЕКРАН ВХОДУ -->
   <div id="screen-pin">
     <div class="pin-header">
       <div class="pin-logo">Дія</div>
       <div class="pin-subtitle">Введіть PIN-код</div>
     </div>
-    
     <div class="pin-dots">
       <div class="pin-dot" id="dot0"></div>
       <div class="pin-dot" id="dot1"></div>
       <div class="pin-dot" id="dot2"></div>
       <div class="pin-dot" id="dot3"></div>
     </div>
-
     <div class="keypad">
       <div class="key" onclick="enterPin(1)">1</div>
       <div class="key" onclick="enterPin(2)">2</div>
@@ -201,22 +178,16 @@
     </div>
   </div>
 
-  <!-- ЕКРАН 2: ДОКУМЕНТИ -->
+  <!-- ЕКРАН ДОКУМЕНТІВ -->
   <div id="screen-main">
-    <div class="header">
-      <h1>Мої документи</h1>
-    </div>
-    
+    <div class="header"><h1>Мої документи</h1></div>
     <div class="carousel-container">
-      <!-- Картка 1 -->
       <div class="card-wrap">
         <div class="card">
           <div class="card-header">єДокумент</div>
           <div class="card-body">
-            <p>Дата народження:</p>
-            <div class="value">13.09.1971</div>
-            <p>РНОКПП:</p>
-            <div class="value">2618801198</div>
+            <p>Дата народження:</p><div class="value">13.09.1971</div>
+            <p>РНОКПП:</p><div class="value">2618801198</div>
           </div>
           <div class="card-name">КУЧКОВСЬКИЙ<br>ДМИТРО<br>ВОЛОДИМИРОВИЧ</div>
           <button class="menu-btn" onclick="openMenu()">
@@ -224,16 +195,12 @@
           </button>
         </div>
       </div>
-      
-      <!-- Картка 2 -->
       <div class="card-wrap">
         <div class="card">
           <div class="card-header">Посвідчення водія</div>
           <div class="card-body">
-            <p>Категорії:</p>
-            <div class="value">B, C</div>
-            <p>Дійсне до:</p>
-            <div class="value">01.01.2030</div>
+            <p>Категорії:</p><div class="value">B, C</div>
+            <p>Дійсне до:</p><div class="value">01.01.2030</div>
           </div>
           <div class="card-name">КУЧКОВСЬКИЙ<br>ДМИТРО<br>ВОЛОДИМИРОВИЧ</div>
           <button class="menu-btn" onclick="openMenu()">
@@ -244,117 +211,80 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНЕ ВІКНО МЕНЮ -->
+  <!-- МЕНЮ -->
   <div class="modal-overlay" id="menu-overlay" onclick="closeMenu(event)">
     <div class="modal-menu" onclick="event.stopPropagation()">
       <div class="modal-handle"></div>
-      <div class="menu-item" onclick="showFullScreen()">
-        <span>Плана версія (Повна)</span>
-        <span>→</span>
-      </div>
+      <div class="menu-item" onclick="showFullScreen()"><span>Повна версія</span><span>→</span></div>
       <div class="menu-item" style="color: #999;">Поділитися</div>
-      <div class="menu-item" style="color: #999;">Додати до гаманця</div>
     </div>
   </div>
 
-  <!-- ЕКРАН 3: ПОВНА ВЕРСІЯ КАРТКИ -->
+  <!-- ПОВНА ВЕРСІЯ -->
   <div id="screen-full">
     <div class="full-header">
-      <button class="back-btn" onclick="closeFullScreen()">←</button>
-      Документ
+      <button class="back-btn" onclick="closeFullScreen()">←</button> Документ
     </div>
     <div class="full-content">
       <h2>єДокумент</h2>
       <div class="qr-placeholder">QR CODE</div>
       <p style="font-size: 14px; color: #666; margin-bottom: 8px;">Дата народження:</p>
       <p style="font-size: 18px; margin-bottom: 20px;">13.09.1971</p>
-      
-      <p style="font-size: 14px; color: #666; margin-bottom: 8px;">РНОКПП:</p>
-      <p style="font-size: 18px; margin-bottom: 20px;">2618801198</p>
-
       <p style="font-size: 14px; color: #666; margin-bottom: 8px;">ПІБ:</p>
       <p style="font-size: 24px; font-weight: 700; line-height: 1.2;">КУЧКОВСЬКИЙ<br>ДМИТРО<br>ВОЛОДИМИРОВИЧ</p>
     </div>
   </div>
 
 <script>
-  // --- ЛОГІКА PIN-КОДУ ---
+  // --- ЛОГІКА PIN ---
   let pin = "";
-  const correctPin = "1234"; // Будь-які 4 цифри, але для тесту залишимо 1234
-  
   function enterPin(num) {
     if (pin.length < 4) {
       pin += num;
       updateDots();
-      
-      // Якщо ввели 4 цифри — перевіряємо (в нашому випадку пускаємо будь-які)
       if (pin.length === 4) {
         setTimeout(() => {
-          // Перехід на головний екран
           document.getElementById('screen-pin').classList.add('hidden');
           document.getElementById('screen-main').classList.add('active');
-          pin = ""; // Скидаємо
-          updateDots();
+          pin = ""; updateDots();
         }, 300);
       }
     }
   }
-
-  function deletePin() {
-    if (pin.length > 0) {
-      pin = pin.slice(0, -1);
-      updateDots();
-    }
-  }
-
+  function deletePin() { if (pin.length > 0) { pin = pin.slice(0, -1); updateDots(); } }
   function updateDots() {
     for (let i = 0; i < 4; i++) {
-      const dot = document.getElementById(`dot${i}`);
-      if (i < pin.length) dot.classList.add('filled');
-      else dot.classList.remove('filled');
+      document.getElementById(`dot${i}`).classList.toggle('filled', i < pin.length);
     }
   }
 
   // --- ЛОГІКА МЕНЮ ---
-  function openMenu() {
-    document.getElementById('menu-overlay').classList.add('active');
-  }
-
-  function closeMenu(e) {
-    if (e.target.id === 'menu-overlay') {
-      document.getElementById('menu-overlay').classList.remove('active');
-    }
-  }
-
-  // --- ЛОГІКА ПОВНОЕКРАННОГО РЕЖИМУ ---
+  function openMenu() { document.getElementById('menu-overlay').classList.add('active'); }
+  function closeMenu(e) { if (e.target.id === 'menu-overlay') document.getElementById('menu-overlay').classList.remove('active'); }
   function showFullScreen() {
     document.getElementById('menu-overlay').classList.remove('active');
     document.getElementById('screen-full').classList.add('active');
   }
+  function closeFullScreen() { document.getElementById('screen-full').classList.remove('active'); }
 
-  function closeFullScreen() {
-    document.getElementById('screen-full').classList.remove('active');
-  }
-
-
-  // --- ФОН (Код з попереднього кроку) ---
+  // --- ЖИВИЙ ФОН ---
   (function () {
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
     const CONFIG = {
       gridW: 80, gridH: 80,
       colors: [[190,170,240],[170,210,250],[180,240,220],[250,240,180],[240,200,240],[255,255,255]],
-      rotationSpeed: (Math.PI * 2) / 20000, falloff: 2.0,
+      rotationSpeed: (Math.PI * 2) / 20000, // 20 секунд на коло
+      falloff: 2.0,
     };
     let W = 0, H = 0, off = document.createElement('canvas'), offCtx = off.getContext('2d');
     let imgData, buf, nodes = [], lastT = 0, currentAngle = 0;
 
     function makeNodes() {
       nodes = [];
-      const count = CONFIG.colors.length;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < CONFIG.colors.length; i++) {
         nodes.push({
-          baseAngle: (Math.PI * 2 / count) * i,
+          baseAngle: (Math.PI * 2 / CONFIG.colors.length) * i,
           radius: 0.2 + (i * 0.05),
           color: CONFIG.colors[i],
         });
