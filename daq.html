@@ -11,7 +11,8 @@
   /* ФОН */
   #bg-canvas { 
     position: fixed; inset: 0; width: 100%; height: 100%; display: block; 
-    filter: blur(60px); transform: scale(1.2); z-index: -1;
+    /* Прибираємо сильне розмиття, яке вбивало кольори */
+    z-index: -1;
   }
 
   /* ЕКРАН ВХОДУ */
@@ -37,13 +38,13 @@
   .keypad { display: grid; grid-template-columns: repeat(3, 80px); gap: 20px; }
   .key {
     width: 80px; height: 80px; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
     font-size: 32px; font-weight: 500; color: #111;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; transition: background 0.1s, transform 0.1s;
   }
-  .key:active { background: rgba(255, 255, 255, 0.7); transform: scale(0.95); }
+  .key:active { background: rgba(255, 255, 255, 0.9); transform: scale(0.95); }
   .key.empty { background: transparent; border: none; pointer-events: none; }
 
   /* ЕКРАН ДОКУМЕНТІВ */
@@ -73,7 +74,7 @@
   
   .card {
     width: 100%; height: 100%;
-    background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(30px);
+    background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(20px);
     border-radius: 32px; padding: 32px 24px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
     display: flex; flex-direction: column; position: relative;
@@ -267,94 +268,76 @@
   }
   function closeFullScreen() { document.getElementById('screen-full').classList.remove('active'); }
 
-  // --- ЖИВИЙ ФОН ---
+  // --- ЖИВИЙ ФОН (НОВА ЛОГІКА З ПЛЯМАМИ) ---
   (function () {
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
     
-    const CONFIG = {
-      gridW: 80, 
-      gridH: 80,
-      // Точно ті кольори, які ми підібрали (фіолетовий перший)
-      colors: [
-        [190, 170, 240], // Лавандовий / світло-фіолетовий
-        [170, 210, 250], // Блакитний
-        [180, 240, 220], // М'ятний
-        [250, 240, 180], // Світло-жовтий / персиковий
-        [240, 200, 240], // Ніжно-рожевий
-        [255, 255, 255], // Білий (для центрів)
-      ],
-      rotationSpeed: (Math.PI * 2) / 20000, // 20 секунд на коло
-      falloff: 2.0, 
-    };
+    let W = 0, H = 0;
+    let lastT = 0;
+    let currentAngle = 0;
     
-    let W = 0, H = 0, off = document.createElement('canvas'), offCtx = off.getContext('2d');
-    let imgData, buf, nodes = [], lastT = 0, currentAngle = 0;
-
-    function makeNodes() {
-      nodes = [];
-      const count = CONFIG.colors.length;
-      for (let i = 0; i < count; i++) {
-        nodes.push({
-          baseAngle: (Math.PI * 2 / count) * i, 
-          radius: 0.2 + (i * 0.05), 
-          color: CONFIG.colors[i],
-        });
-      }
-    }
+    // Налаштування кольорів (взяті з ваших скріншотів)
+    // Ми малюємо їх окремими кругами, тому фіолетовий буде яскраво вираженим
+    const blobs = [
+      { color: 'rgba(180, 150, 255, 0.85)', r: 0.6 }, // Фіолетовий
+      { color: 'rgba(130, 200, 255, 0.8)',  r: 0.5 }, // Блакитний
+      { color: 'rgba(160, 240, 200, 0.8)',  r: 0.55 }, // М'ятний
+      { color: 'rgba(255, 240, 150, 0.85)', r: 0.6 }, // Жовтий
+      { color: 'rgba(255, 180, 220, 0.8)',  r: 0.5 }, // Рожевий
+      { color: 'rgba(255, 255, 255, 0.6)',  r: 0.4 }  // Білий
+    ];
 
     function resize() {
       W = window.innerWidth; H = window.innerHeight;
-      if (W === 0 || H === 0) return;
       canvas.width = W; canvas.height = H;
       canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-      off.width = CONFIG.gridW; off.height = CONFIG.gridH;
-      imgData = offCtx.createImageData(CONFIG.gridW, CONFIG.gridH);
-      buf = imgData.data;
-      if (nodes.length === 0) makeNodes();
-      renderFrame(16);
+      draw(16);
     }
 
-    function renderFrame(dt) {
-      const gw = CONFIG.gridW, gh = CONFIG.gridH;
-      const gwMinus1 = gw - 1, ghMinus1 = gh - 1;
-      currentAngle += CONFIG.rotationSpeed * dt;
-      const nodeCount = nodes.length;
-      const nx = new Float32Array(nodeCount), ny = new Float32Array(nodeCount);
-      const nr = new Float32Array(nodeCount), ng = new Float32Array(nodeCount), nb = new Float32Array(nodeCount);
+    function draw(dt) {
+      // Очищаємо фон базовим кольором
+      ctx.fillStyle = '#e8e5fa';
+      ctx.fillRect(0, 0, W, H);
+      
+      currentAngle += (Math.PI * 2 / 20000) * dt; // Оберт за 20 секунд
 
-      for (let k = 0; k < nodeCount; k++) {
-        const angle = nodes[k].baseAngle + currentAngle;
-        nx[k] = 0.5 + Math.cos(angle) * nodes[k].radius;
-        ny[k] = 0.5 + Math.sin(angle) * nodes[k].radius;
-        nr[k] = nodes[k].color[0]; ng[k] = nodes[k].color[1]; nb[k] = nodes[k].color[2];
-      }
+      const minSide = Math.min(W, H);
 
-      let idx = 0;
-      for (let j = 0; j < gh; j++) {
-        const vy = j / ghMinus1;
-        for (let i = 0; i < gw; i++) {
-          const vx = i / gwMinus1;
-          let sumW = 0, r = 0, g = 0, b = 0;
-          for (let k = 0; k < nodeCount; k++) {
-            const dx = vx - nx[k], dy = vy - ny[k];
-            const d2 = dx * dx + dy * dy;
-            const w = 1 / (Math.pow(d2 + 0.02, CONFIG.falloff));
-            sumW += w; r += nr[k] * w; g += ng[k] * w; b += nb[k] * w;
-          }
-          buf[idx++] = r / sumW; buf[idx++] = g / sumW; buf[idx++] = b / sumW; buf[idx++] = 255;
-        }
+      // Малюємо кожну пляму
+      for (let i = 0; i < blobs.length; i++) {
+        const b = blobs[i];
+        
+        // Розподіляємо кути рівномірно
+        const angle = (Math.PI * 2 / blobs.length) * i + currentAngle;
+        
+        // Відстань від центру (щоб плями плавали по колу)
+        const orbitRadius = minSide * 0.35;
+        
+        // Координати центру плями
+        const cx = W / 2 + Math.cos(angle) * orbitRadius;
+        const cy = H / 2 + Math.sin(angle) * orbitRadius;
+        
+        // Радіус самої плями
+        const radius = minSide * b.r;
+
+        // Створюємо м'який градієнт (від кольору в центрі до прозорості на краях)
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        grad.addColorStop(0, b.color);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
-      offCtx.putImageData(imgData, 0, 0);
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(off, 0, 0, W, H);
     }
 
     function loop(t) {
       if (!lastT) lastT = t;
       const dt = Math.min(t - lastT, 50);
       lastT = t;
-      renderFrame(dt);
+      draw(dt);
       requestAnimationFrame(loop);
     }
 
