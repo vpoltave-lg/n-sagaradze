@@ -8,13 +8,13 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow: hidden; background: #e8e5fa; font-family: system-ui, -apple-system, sans-serif; }
   
-  /* --- ФОН --- */
+  /* ФОН */
   #bg-canvas { 
     position: fixed; inset: 0; width: 100%; height: 100%; display: block; 
     filter: blur(60px); transform: scale(1.2); z-index: -1;
   }
 
-  /* --- ЕКРАН ВХОДУ (PIN) --- */
+  /* ЕКРАН ВХОДУ */
   #screen-pin {
     position: absolute; inset: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -46,7 +46,7 @@
   .key:active { background: rgba(255, 255, 255, 0.7); transform: scale(0.95); }
   .key.empty { background: transparent; border: none; pointer-events: none; }
 
-  /* --- ЕКРАН ДОКУМЕНТІВ --- */
+  /* ЕКРАН ДОКУМЕНТІВ */
   #screen-main {
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
@@ -94,7 +94,7 @@
   .menu-btn:active { transform: scale(0.9); }
   .menu-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-  /* --- МОДАЛЬНЕ ВІКНО --- */
+  /* МОДАЛЬНЕ ВІКНО */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.3);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
@@ -119,7 +119,7 @@
   .menu-item:last-child { border-bottom: none; }
   .menu-item:active { opacity: 0.5; }
 
-  /* --- ПОВНОЕКРАННИЙ РЕЖИМ --- */
+  /* ПОВНОЕКРАННИЙ РЕЖИМ */
   #screen-full {
     position: fixed; inset: 0; background: #f0f0f5; z-index: 200;
     display: flex; flex-direction: column;
@@ -271,21 +271,33 @@
   (function () {
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
+    
     const CONFIG = {
-      gridW: 80, gridH: 80,
-      colors: [[190,170,240],[170,210,250],[180,240,220],[250,240,180],[240,200,240],[255,255,255]],
+      gridW: 80, 
+      gridH: 80,
+      // Точно ті кольори, які ми підібрали (фіолетовий перший)
+      colors: [
+        [190, 170, 240], // Лавандовий / світло-фіолетовий
+        [170, 210, 250], // Блакитний
+        [180, 240, 220], // М'ятний
+        [250, 240, 180], // Світло-жовтий / персиковий
+        [240, 200, 240], // Ніжно-рожевий
+        [255, 255, 255], // Білий (для центрів)
+      ],
       rotationSpeed: (Math.PI * 2) / 20000, // 20 секунд на коло
-      falloff: 2.0,
+      falloff: 2.0, 
     };
+    
     let W = 0, H = 0, off = document.createElement('canvas'), offCtx = off.getContext('2d');
     let imgData, buf, nodes = [], lastT = 0, currentAngle = 0;
 
     function makeNodes() {
       nodes = [];
-      for (let i = 0; i < CONFIG.colors.length; i++) {
+      const count = CONFIG.colors.length;
+      for (let i = 0; i < count; i++) {
         nodes.push({
-          baseAngle: (Math.PI * 2 / CONFIG.colors.length) * i,
-          radius: 0.2 + (i * 0.05),
+          baseAngle: (Math.PI * 2 / count) * i, 
+          radius: 0.2 + (i * 0.05), 
           color: CONFIG.colors[i],
         });
       }
